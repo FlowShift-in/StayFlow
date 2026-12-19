@@ -1,0 +1,184 @@
+"use client";
+
+import { useState } from "react";
+import { formatDate } from "@/lib/hotel/dates";
+import { currentBill } from "@/lib/hotel/hotel";
+import { formatRupees } from "@/lib/hotel/money";
+import { toCsv } from "@/lib/hotel/csv";
+import type { Stay, StayStatus } from "@/lib/hotel/types";
+import { useDesk } from "./shell";
+import { Button, inputLook, PageTitle } from "./ui";
+
+const stayWords: Record<StayStatus, string> = {
+  booked: "Booked",
+  "in-house": "Staying",
+  "checked-out": "Checked out",
+  cancelled: "Cancelled",
+  "no-show": "Did not come",
+};
+
+const tabs: { label: string; has: StayStatus[] }[] = [
+  { label: "Staying", has: ["in-house"] },
+  { label: "Booked", has: ["booked"] },
+  { label: "Closed", has: ["checked-out", "cancelled", "no-show"] },
+];
+
+const head = "py-2 pr-4 text-left text-xs font-normal text-quiet";
+const cell = "py-3 pr-4 align-top";
+
+function matches(stay: Stay, search: string) {
+  const text = `${stay.guest.name} ${stay.guest.phone} ${stay.room} ${stay.guest.comingFrom} ${stay.billNumber ?? ""}`;
+  return text.toLowerCase().includes(search.trim().toLowerCase());
+}
+
+export function BookingsList() {
+  const { hotel, open } = useDesk();
+  const [tab, setTab] = useState(0);
+  const [search, setSearch] = useState("");
+
+  const inTab = (i: number) => hotel.stays.filter((s) => tabs[i].has.includes(s.status));
+  const rows = inTab(tab)
+    .filter((s) => matches(s, search))
+    .sort((a, b) => a.from.localeCompare(b.from) || a.room.localeCompare(b.room));
+  const soon = inTab(1).length;
+
+  return (
+    <>
+      <PageTitle title="Bookings" finding={`${soon} ${soon === 1 ? "booking is" : "bookings are"} still to come.`}>
+        <Button kind="main" onClick={() => open({ kind: "booking" })}>
+          New booking
+        </Button>
+      </PageTitle>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-line">
+        <div role="group" aria-label="Show" className="flex gap-5">
+          {tabs.map((t, i) => (
+            <button
+              key={t.label}
+              type="button"
+              aria-pressed={i === tab}
+              onClick={() => setTab(i)}
+              className={`-mb-px min-h-11 border-b-2 ${i === tab ? "border-green font-semibold" : "border-transparent text-quiet hover:text-text"}`}
+            >
+              {t.label} {inTab(i).length}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          aria-label="Search name, phone, room or bill"
+          placeholder="Name, phone, room or bill"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={`${inputLook} mb-2 sm:max-w-72`}
+        />
+      </div>
+      {rows.length === 0 ? (
+        <p className="py-8">{search ? `Nothing here matches “${search}”.` : "No bookings here today."}</p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {rows.map((s) => {
+            const bill = currentBill(hotel, s);
+            const closed = tab === 2;
+            return (
+              <li key={s.id} className="grid grid-cols-[3rem_1fr_auto] items-center gap-x-4 gap-y-1 py-3 md:grid-cols-[3rem_1.4fr_1fr_1fr_8rem_6rem]">
+                <span className="text-base font-semibold tabular-nums">{s.room}</span>
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{s.guest.name}</span>
+                  <span className="text-quiet">{s.guest.phone}</span>
+                </span>
+                <span className="col-start-2 md:col-start-auto">
+                  {formatDate(s.from)} to {formatDate(s.to)}
+                </span>
+                <span className="col-start-2 text-quiet md:col-start-auto">
+                  {closed ? `${stayWords[s.status]}${s.billNumber ? `, ${s.billNumber}` : ""}` : s.source}
+                </span>
+                <span className="col-start-3 row-start-2 text-right tabular-nums md:col-start-auto md:row-start-auto">
+                  {closed
+                    ? s.status === "checked-out" && formatRupees(bill.total)
+                    : s.status === "booked"
+                      ? `${formatRupees(bill.paid)} paid`
+                      : bill.balance < 0
+                        ? `${formatRupees(-bill.balance)} extra`
+                        : `${formatRupees(bill.balance)} due`}
+                </span>
+                <span className="col-start-3 row-start-1 text-right md:col-start-auto md:row-start-auto">
+                  {!closed && <Button onClick={() => open({ kind: "room", room: s.room })}>Open</Button>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export function GuestRegister() {
+  const { hotel } = useDesk();
+  const rows = hotel.stays
+    .filter((s) => s.status === "in-house" || s.status === "checked-out")
+    .sort((a, b) => b.from.localeCompare(a.from) || a.room.localeCompare(b.room));
+  const staying = rows.filter((s) => s.status === "in-house").length;
+
+  const download = () => {
+    const csv = toCsv([
+      ["Name", "Phone", "Coming from", "ID type", "ID last 4", "Room", "Arrived", "Leaving", "Status"],
+      ...rows.map((s) => [
+        s.guest.name,
+        s.guest.phone,
+        s.guest.comingFrom,
+        s.guest.id?.type ?? "",
+        s.guest.id?.last4 ?? "",
+        s.room,
+        s.from,
+        s.to,
+        stayWords[s.status],
+      ]),
+    ]);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `guest-register-${hotel.today}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  return (
+    <>
+      <PageTitle title="Guest register" finding={`${staying} ${staying === 1 ? "guest is" : "guests are"} in the hotel now.`}>
+        <Button kind="main" onClick={download}>
+          Download for Excel
+        </Button>
+      </PageTitle>
+      <div className="mt-6 overflow-x-auto" tabIndex={0} role="group" aria-label="Guest register">
+        <table className="w-full min-w-[46rem]">
+          <thead>
+            <tr className="border-b border-line">
+              {["Guest", "Coming from", "ID", "Room", "Arrived", "Leaving", "Status"].map((h) => (
+                <th key={h} scope="col" className={head}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {rows.map((s) => (
+              <tr key={s.id}>
+                <td className={cell}>
+                  <span className="block font-medium">{s.guest.name}</span>
+                  <span className="text-quiet">{s.guest.phone}</span>
+                </td>
+                <td className={cell}>{s.guest.comingFrom || "Not given"}</td>
+                <td className={cell}>{s.guest.id ? `${s.guest.id.type} ending ${s.guest.id.last4}` : "Not given"}</td>
+                <td className={`${cell} tabular-nums`}>{s.room}</td>
+                <td className={cell}>{formatDate(s.from)}</td>
+                <td className={cell}>{formatDate(s.to)}</td>
+                <td className={cell}>{stayWords[s.status]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
