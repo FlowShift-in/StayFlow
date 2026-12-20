@@ -41,7 +41,7 @@ export function EnquiryForm({ whatsapp, email }: Props) {
     }
   };
 
-  const field = "mt-2 block w-full bg-white px-4 py-3 font-normal text-ink";
+  const field = "mt-2 block w-full rounded-xl border border-control bg-white px-4 py-3 font-normal";
   return (
     <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
       <label className="font-semibold">
@@ -66,17 +66,17 @@ export function EnquiryForm({ whatsapp, email }: Props) {
       </label>
       <div className="flex flex-wrap gap-3 sm:col-span-2">
         {whatsapp && (
-          <button value="whatsapp" className="btn btn-ink">
+          <button value="whatsapp" className="btn btn-green">
             Send on WhatsApp
           </button>
         )}
         {email && (
-          <button value="email" className="btn btn-ink">
+          <button value="email" className="btn btn-green">
             Send by email
           </button>
         )}
         {!whatsapp && !email && (
-          <button value="copy" className="btn btn-ink">
+          <button value="copy" className="btn btn-green">
             Copy message
           </button>
         )}

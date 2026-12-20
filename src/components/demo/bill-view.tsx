@@ -6,15 +6,15 @@ import type { Hotel, Stay } from "@/lib/hotel/types";
 export function BillView({ hotel, stay, bill }: { hotel: Hotel; stay: Stay; bill: Bill }) {
   const row = "flex justify-between gap-4 py-1";
   return (
-    <section aria-label="Bill" className="print-bill rounded-lg border border-line p-4 tabular-nums">
+    <section aria-label="Bill" className="print-bill rounded-xl border border-line p-4 tabular-nums">
       <div className="flex justify-between gap-4">
         <div>
           <p className="font-semibold">{hotel.name}</p>
-          <p className="text-quiet">{hotel.place}</p>
+          <p className="text-soft">{hotel.place}</p>
         </div>
         <div className="text-right">
           <p className="font-semibold">{stay.billNumber ?? "Bill so far"}</p>
-          <p className="text-quiet">Demo, not a tax invoice</p>
+          <p className="text-soft">Demo, not a tax invoice</p>
         </div>
       </div>
       <p className="mt-3">
@@ -28,7 +28,7 @@ export function BillView({ hotel, stay, bill }: { hotel: Hotel; stay: Stay; bill
           </div>
         ))}
         {bill.taxes.map((tax) => (
-          <div key={tax.gstPercent} className="text-quiet">
+          <div key={tax.gstPercent} className="text-soft">
             <div className={row}>
               <dt>CGST {tax.gstPercent / 2}% on {formatRupees(tax.taxable)}</dt>
               <dd>{formatRupees(tax.cgst)}</dd>
@@ -40,7 +40,7 @@ export function BillView({ hotel, stay, bill }: { hotel: Hotel; stay: Stay; bill
           </div>
         ))}
         {bill.roundOff !== 0 && (
-          <div className={`${row} text-quiet`}>
+          <div className={`${row} text-soft`}>
             <dt>Round off</dt>
             <dd>{formatRupees(bill.roundOff)}</dd>
           </div>

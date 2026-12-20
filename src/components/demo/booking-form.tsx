@@ -6,7 +6,7 @@ import { addBooking, boardStatus, freeRooms, HotelError } from "@/lib/hotel/hote
 import { formatRupees, parseRupees } from "@/lib/hotel/money";
 import type { Hotel } from "@/lib/hotel/types";
 import { change } from "./store";
-import { Button, ErrorText, Field, inputLook } from "./ui";
+import { Button, ErrorText, Field, inputLook, More } from "./ui";
 
 const SOURCES = ["Walk-in", "Phone", "Booking.com", "MakeMyTrip", "Travel agent"];
 
@@ -81,8 +81,7 @@ export function BookingForm({
           <input type="date" className={inputLook} min={isIsoDate(from) ? addDays(from, 1) : undefined} value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
       </div>
-      <div className="grid gap-4">
-        <Field label={datesOk ? `Room (${free.length} free)` : "Room"}>
+        <Field label="Room">
           <select
             className={inputLook}
             value={room}
@@ -100,28 +99,27 @@ export function BookingForm({
             ))}
           </select>
         </Field>
-        <Field label="Rate a night (₹, before GST)">
-          <input className={`${inputLook} tabular-nums`} inputMode="decimal" value={rate} onChange={(e) => setTypedRate(e.target.value)} />
-        </Field>
-      </div>
       <Field label="Guest’s name">
         <input name="name" className={inputLook} maxLength={80} autoComplete="off" />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Phone">
-          <input name="phone" type="tel" className={inputLook} maxLength={18} autoComplete="off" />
+      <Field label="Phone">
+        <input name="phone" type="tel" className={inputLook} maxLength={18} autoComplete="off" />
+      </Field>
+      <More label="Change the rate or add details">
+        <Field label="Rate a night (₹, before GST)">
+          <input className={`${inputLook} tabular-nums`} inputMode="decimal" value={rate} onChange={(e) => setTypedRate(e.target.value)} />
         </Field>
         <Field label="Coming from">
           <input name="comingFrom" className={inputLook} maxLength={60} autoComplete="off" />
         </Field>
-      </div>
-      <Field label="Booked through">
-        <select name="source" className={inputLook}>
-          {SOURCES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      </Field>
+        <Field label="Booked by">
+          <select name="source" className={inputLook}>
+            {SOURCES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </Field>
+      </More>
       <ErrorText>{error}</ErrorText>
       <Button type="submit" kind="main" className="w-full" disabled={!room}>
         Book {room && `room ${room}`}

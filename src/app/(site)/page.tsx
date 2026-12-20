@@ -1,185 +1,166 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Mark } from "@/components/mark";
-import { Awning } from "@/components/site/awning";
-import { KeyBoard } from "@/components/site/key-board";
-import { MenuList } from "@/components/site/menu-row";
-import { Moments } from "@/components/site/moments";
-import { Slips } from "@/components/site/slips";
+import { HotelTour, type Chapter } from "@/components/site/hotel-tour";
 import { featureGroups, questions } from "@/content/copy";
-import { photos } from "@/content/photos";
 import { inr, site } from "@/content/site";
+import { tourPictures } from "@/content/tour-pictures";
 
-const menu = featureGroups.slice(0, 3).map((group) => ({ ...group, items: group.items.slice(0, 3) }));
+const steps: { id: string; title: string; text: string }[] = [
+  { id: "rooms", title: "See every room", text: "Green is free. Blue has a guest. Yellow needs cleaning." },
+  { id: "booking", title: "Take a booking", text: "Pick the dates and only free rooms are shown. No room is ever given twice." },
+  { id: "check-in", title: "Give the key", text: "Type the last 4 characters of the guest’s ID and they are checked in." },
+  { id: "bill", title: "The bill is ready", text: "Room, food and GST are already added up. Take cash, UPI or card and print it." },
+  { id: "cleaning", title: "Clean and ready again", text: "After check-out the room turns yellow. One tap when it is clean, and it is green again." },
+  { id: "cash", title: "Count the day’s money", text: "See what came in by cash, UPI and card, and how much should be in the drawer." },
+];
 
-const moments = [
-  { photo: photos.jaipur, gap: "h-10", title: "The phone rings", text: "Someone wants two nights from Friday. Pick the dates and only the rooms that are really free come up." },
-  { photo: photos.charleville, gap: "h-28", title: "The guest arrives", text: "Name, phone, where they came from and the last 4 of their ID. Take the advance and give the key." },
-  { photo: photos.pichola, gap: "h-16", title: "Evening tea goes up", text: "Two teas and a plate of pakoras go on the room’s bill while the tray is still on the stairs." },
-  { photo: photos.jodhpur, gap: "h-32", title: "The owner looks in", text: "From home or another town: rooms given, cash taken, money still due and who never came." },
-  { photo: photos.keyRack, gap: "h-12", title: "The key comes back", text: "The bill is already added up, GST and all. Settle it, print it, and the room goes to cleaning." },
+const chapters: Chapter[] = [
+  {
+    id: "start",
+    picture: tourPictures[0],
+    children: (
+      <>
+        <h1 className="title text-title">Your whole hotel on one screen</h1>
+        <p className="mt-5 max-w-[30ch] text-lead">Simple hotel software for India. Pay once and use it for life.</p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/demo" className="btn btn-green">
+            Try the demo
+          </Link>
+          <Link href="/#features" className="link flex min-h-11 items-center font-medium">
+            See all features
+          </Link>
+        </div>
+      </>
+    ),
+  },
+  ...steps.map((step, i) => ({
+    id: step.id,
+    picture: tourPictures[i + 1],
+    children: (
+      <>
+        <h2 className="title text-head">{step.title}</h2>
+        <p className="mt-4 max-w-[32ch] text-lead">{step.text}</p>
+      </>
+    ),
+  })),
+  {
+    id: "phone",
+    picture: tourPictures[7],
+    children: (
+      <>
+        <h2 className="title text-head">Now it is in your hand</h2>
+        <p className="mt-4 max-w-[32ch] text-lead">Open it in the browser on any phone, tablet or computer.</p>
+        <Link href="/demo" className="btn btn-green mt-7">
+          Try the demo
+        </Link>
+      </>
+    ),
+  },
+];
+
+const included = [
+  "One hotel, any number of rooms and staff",
+  "All version 1 features",
+  "Hosting and bug fixes for as long as StayFlow runs",
+  "Support and new features for the first year",
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="grid gap-3 px-[var(--gutter)] lg:h-[calc(100svh-7rem)] lg:min-h-[35rem] lg:grid-cols-2">
-        <div className="paper flex flex-col">
-          <Awning />
-          <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center sm:px-10 lg:py-5">
-            <Mark className="h-16 text-green lg:h-[min(5rem,9svh)]" />
-            <h1 className="display mt-8 max-w-[14ch] text-[clamp(2.75rem,5.2vw,5.25rem)] lg:mt-[3.5svh] lg:text-[clamp(2.75rem,min(5.2vw,9svh),5.25rem)] leading-[0.95]">
-              Hotel software you buy once
-            </h1>
-            <p className="mt-8 max-w-[36ch] text-balance text-lead lg:mt-[3.5svh]">
-              Rooms, check-in, GST bills and cash for Indian hotels and lodges of 5 to 40 rooms. No monthly fee.
-            </p>
-            <Link href="/demo" className="btn btn-ink mt-9 lg:mt-[3.5svh]">
-              Try the demo
-            </Link>
-            <p className="mt-4">
-              Planned at {inr(site.lifetimePrice)}.{" "}
-              <Link href="/pricing" className="link">
-                See what it covers
-              </Link>
-            </p>
-          </div>
-        </div>
-        <KeyBoard />
-      </section>
+      <HotelTour chapters={chapters} />
 
-      <section className="wrap grid items-start gap-12 pt-[var(--section)] lg:grid-cols-12 lg:gap-8">
-        <div data-reveal className="paper scallop px-6 py-14 sm:px-12 sm:py-20 lg:col-span-7">
-          <h2 className="display text-center text-head">What you get</h2>
-          {menu.map((group) => (
-            <div key={group.name} className="mt-12">
-              <h3 className="mb-5 text-lead font-semibold">{group.name}</h3>
-              <MenuList items={group.items} />
+      <section id="features" className="wrap pb-28 pt-24 lg:pb-36 lg:pt-32">
+        <h2 data-reveal className="title text-head">Everything it does</h2>
+        <p data-reveal className="mt-4 max-w-[46ch] text-lead">
+          You can try all of these in the demo right now.
+        </p>
+        <div className="mt-14 grid gap-x-10 gap-y-16 sm:grid-cols-2 xl:grid-cols-4">
+          {featureGroups.map((group, i) => (
+            <div key={group.name} data-reveal style={{ "--i": i } as React.CSSProperties}>
+              <h3 className="text-2xl font-bold tracking-tight text-green">{group.name}</h3>
+              <FeatureList items={group.now} className="space-y-4" />
             </div>
           ))}
         </div>
-        <div className="grid gap-8 sm:max-lg:grid-cols-2 sm:max-lg:items-end lg:sticky lg:top-8 lg:col-span-5">
-          <div data-reveal className="overflow-hidden sm:max-lg:row-span-2">
-            <Image src={photos.keyRack.src} alt={photos.keyRack.alt} sizes="(min-width: 1024px) 40vw, 100vw" className="drift aspect-[5/4] w-full object-cover" />
-          </div>
-          <p data-reveal className="max-w-[30ch] self-end text-lead">
-            One glance at the key rack used to tell you who was in. StayFlow keeps that glance and adds the bill behind it.
-          </p>
-          <Link data-reveal href="/features" className="link w-fit self-start text-lead">
-            See every feature
-          </Link>
+        <div data-reveal className="mt-16 rounded-3xl bg-white px-6 py-10 sm:px-10">
+          <h3 className="text-2xl font-bold tracking-tight">Coming at launch</h3>
+          <p className="mt-1 text-soft">We are still building these.</p>
+          <FeatureList items={featureGroups.flatMap((group) => group.launch)} className="grid gap-x-10 gap-y-6 sm:grid-cols-2 xl:grid-cols-4" />
         </div>
       </section>
 
-      <section className="pt-[var(--section)]">
-        <Moments title="One guest, start to finish">
-          {moments.map((m, i) => (
-            <article key={m.title} data-reveal style={{ "--i": i } as React.CSSProperties}>
-              <h3 className="text-lead font-semibold">{m.title}</h3>
-              <p className="mt-2 min-h-[7.5em] text-bone">{m.text}</p>
-              <div className={m.gap} />
-              <Image src={m.photo.src} alt={m.photo.alt} sizes={`${Math.ceil((450 * m.photo.src.width) / m.photo.src.height)}px`} className="aspect-[4/5] w-full object-cover" />
-            </article>
-          ))}
-        </Moments>
-      </section>
-
-      <section className="relative mt-[var(--section)] flex min-h-[110svh] flex-col justify-between overflow-hidden">
-        <Image src={photos.jodhpur.src} alt={photos.jodhpur.alt} sizes="(min-width: 1024px) 100vw, 330vw" className="drift absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-ground/65" aria-hidden="true" />
-        <div className="wrap relative grid pb-16 pt-24 lg:grid-cols-12">
-          <div className="lg:col-span-8 lg:col-start-3">
-            <h2 data-reveal className="display text-head">The papers write themselves</h2>
-            <p data-reveal className="mt-6 max-w-[34ch] text-lead">
-              These came out of the demo hotel. A missing ₹200 shows up the same night, not at the end of the month.
-            </p>
+      <section className="wrap">
+        <div data-reveal className="grid items-center gap-12 rounded-3xl bg-green px-6 py-14 text-white sm:px-12 lg:grid-cols-2 lg:px-20 lg:py-24">
+          <div>
+            <h2 className="title text-head">Pay once</h2>
+            <p className="title mt-6 text-[clamp(4rem,10vw,8.5rem)] leading-none tabular-nums">{inr(site.lifetimePrice)}</p>
+            <p className="mt-5 max-w-[36ch] text-lead">No monthly fee. This is the planned price, and taxes will be confirmed before sales open.</p>
           </div>
-        </div>
-        <div className="relative">
-          <Slips />
-        </div>
-      </section>
-
-      <section className="wrap grid gap-12 pt-[var(--section)] lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-4">
-          <h2 data-reveal className="display text-head">One price</h2>
-          <div data-reveal className="mt-8 overflow-hidden">
-            <Image src={photos.pichola.src} alt={photos.pichola.alt} sizes="(min-width: 1024px) 82vw, 125vw" className="aspect-[16/9] lg:aspect-[4/5] w-full object-cover" />
-          </div>
-        </div>
-        <div className="grid content-start gap-x-16 gap-y-12 sm:grid-cols-2 lg:col-span-8">
-          <PriceGroup
-            title="Pay once"
-            rows={[["StayFlow for one property", inr(site.lifetimePrice), "Version 1 features, hosting and bug fixes, for as long as StayFlow runs."]]}
-          />
-          <PriceGroup
-            title="Included for the first year"
-            rows={[
-              ["Support", inr(0), "Help with setting up and daily questions."],
-              ["New features", inr(0), "Everything we add in that year."],
-            ]}
-          />
-          <PriceGroup
-            title="Only if you want it"
-            rows={[["Support after year one", `${inr(site.supportPerYear)} a year`, "Includes new features. Skip it and your software keeps working."]]}
-          />
-          <div data-reveal>
-            <p className="max-w-[36ch] text-lead">
-              This is the planned price. Taxes and the final amount will be confirmed before sales open.
-            </p>
-            <Link href="/pricing" className="btn btn-jade mt-8">
-              See the pricing
+          <div>
+            <ul className="space-y-5 text-lead">
+              {included.map((line) => (
+                <li key={line} className="flex gap-4">
+                  <Tick />
+                  {line}
+                </li>
+              ))}
+            </ul>
+            <Link href="/pricing" className="btn btn-white mt-10">
+              See the full price
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="wrap grid gap-10 pt-[var(--section)] lg:grid-cols-12 lg:gap-8">
-        <h2 data-reveal className="display text-head lg:col-span-4">Good questions</h2>
-        <div className="gap-14 sm:columns-2 lg:col-span-8">
+      <section className="wrap grid gap-10 pb-28 pt-28 lg:grid-cols-[2fr_3fr] lg:pb-36 lg:pt-36">
+        <h2 data-reveal className="title text-head">Questions owners ask</h2>
+        <div data-reveal className="space-y-3">
           {questions.map((item) => (
-            <p key={item.q} data-reveal className="mb-7 break-inside-avoid">
-              <strong className="font-semibold">{item.q}</strong> {item.a}
-            </p>
+            <details key={item.q} className="rounded-2xl bg-white">
+              <summary className="flex min-h-16 items-center justify-between gap-6 px-6 py-4 text-lg font-semibold">
+                {item.q}
+                <svg viewBox="0 0 20 20" className="turn size-5 shrink-0 text-green" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <path d="M10 2v16M2 10h16" />
+                </svg>
+              </summary>
+              <p className="max-w-[60ch] px-6 pb-6">{item.a}</p>
+            </details>
           ))}
         </div>
       </section>
 
-      <section className="mt-[var(--section)] overflow-hidden bg-raised">
-        <div className="wrap grid items-end gap-12 pt-24 lg:grid-cols-12 lg:gap-8">
-          <p data-reveal className="max-w-[26ch] text-lead lg:col-span-4 lg:pb-16">
-            We want to build StayFlow with a few hotels first. Tell us how your front desk works and what the register never gets right.
-          </p>
-          <div data-reveal className="lg:col-span-7 lg:col-start-6">
-            <div className="paper -mb-10 rotate-1 px-6 pb-24 pt-14 text-center sm:px-12 lg:rotate-2">
-              <h2 className="display text-head">Be one of the first</h2>
-              <p className="mx-auto mt-5 max-w-[34ch]">Send your hotel’s name and number of rooms. There is nothing to pay now.</p>
-              <Link href="/contact" className="btn btn-ink mt-8 w-full">
-                Write to us
-              </Link>
-            </div>
+      <section className="wrap">
+        <div data-reveal className="flex flex-wrap items-center justify-between gap-8 rounded-3xl bg-white px-6 py-12 sm:px-12 lg:px-20 lg:py-16">
+          <div>
+            <h2 className="title text-head">Be one of the first hotels</h2>
+            <p className="mt-4 max-w-[44ch] text-lead">Tell us about your hotel. There is nothing to pay now.</p>
           </div>
+          <Link href="/contact" className="btn btn-green">
+            Write to us
+          </Link>
         </div>
       </section>
     </>
   );
 }
 
-function PriceGroup({ title, rows }: { title: string; rows: [string, string, string][] }) {
+function FeatureList({ items, className }: { items: { name: string; detail: string }[]; className: string }) {
   return (
-    <div data-reveal>
-      <h3 className="text-lead font-semibold">{title}</h3>
-      <ul className="mt-5 space-y-6">
-        {rows.map(([name, price, detail]) => (
-          <li key={name}>
-            <p className="flex items-baseline justify-between gap-6">
-              <span>{name}</span>
-              <span className="shrink-0 font-semibold tabular-nums">{price}</span>
-            </p>
-            <p className="mt-1 max-w-[36ch]">{detail}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className={`mt-5 ${className}`}>
+      {items.map((item) => (
+        <li key={item.name}>
+          <p className="text-lg font-semibold leading-snug">{item.name}</p>
+          <p className="text-soft">{item.detail}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Tick() {
+  return (
+    <svg viewBox="0 0 24 24" className="mt-1 size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.75" aria-hidden="true">
+      <path d="m4 12.5 5.5 5.5L20 6.5" />
+    </svg>
   );
 }
