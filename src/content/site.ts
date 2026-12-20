@@ -13,7 +13,7 @@ export const site = {
 export const inr = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
 export const navigation = [
-  { href: "/features", label: "Features" },
+  { href: "/#features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
   { href: "/contact", label: "Contact" },
 ];
